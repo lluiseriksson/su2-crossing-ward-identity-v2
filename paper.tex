@@ -1,0 +1,673 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{graphicx}
+\usepackage[a4paper,left=26mm,right=24mm,top=24mm,bottom=24mm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\su}{\mathfrak{su}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\ad}{\operatorname{ad}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Mop}{\mathcal{M}_{12}}
+
+\title{\textbf{Machine-Checked Finite-Edge $\SU(2)$ Crossing Ward Identity: Pauli Generator Transfer, Singlet--Triplet Closure, Iterated Ward Hierarchy, and Weak Heat-Kernel Boundary}}
+
+\author{Lluis Eriksson\\
+\normalsize Independent Researcher, \"Ostersund, Sweden\\
+\normalsize \texttt{editor@airr.science}}
+
+\date{8 December 2026 \\ \small Version 2 of \texttt{ARR-2026-3B7MWNSJS18TYAA4}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained, formally verified treatment of the finite-edge $\SU(2)$ crossing Ward identity for fundamental Wilson trace words on arbitrary finite edge spaces $\SU(2)^E$. This version~2 revision of \texttt{ARR-2026-3B7MWNSJS18TYAA4} replaces the external unpublished Mathlib dependencies and single-orientation scope of version~1 with complete proofs, a standalone zero-Mathlib Lean~4.36.0 formalization (37~audited theorems, \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero warnings, zero \texttt{native\_decide}, axioms strictly within \texttt{[propext, Classical.choice, Quot.sound]}), and an AST-audited zero-float exact rational/symbolic Python/SymPy suite (5~suites, 6/6 \texttt{pytest -W error}). Six substantive results sharpen and extend version~1: (1)~an explicit Cayley--Klein quaternion realization $\SU(2)\cong S^3$, normalized Pauli generators $T_a = i\sigma_a/2$, one-parameter flows $\gamma_a(t) = \exp(t T_a)$, entrywise matrix-word and dual-number jet differentiation, and commutativity $[D_{1,a}, D_{2,b}] = 0$ for distinct edges $e_1 \neq e_2$; (2)~the exact general-$\SU(N)$ Fierz contraction $\sum_{a=1}^{N^2-1} \tr_N(G T_a H T_a) = -\frac{N}{2}\tr_N(G)\tr_N(H) + \frac{1}{2N}\tr_N(GH)$ (explicitly verified for $N \in \{2,3,4,5\}$) paired with $\SU(2)$ Cayley--Hamilton trace--skein closure across all four crossing/orientation words ($W_{\mathrm{dir}}$, $W_{\mathrm{rev}}$, opposite-orientation $W^{(-)}$, and factorized two-loop $W_{\mathrm{split}}$); (3)~identification of the exact 2-dimensional $\Mop$-invariant subspace $\operatorname{span}\{W_{\mathrm{dir}}, W_{\mathrm{rev}}\}$ with action matrix $M = \bigl(\begin{smallmatrix}-1/4 & -1/2 \\ 0 & 3/4\end{smallmatrix}\bigr)$, Clebsch--Gordan singlet--triplet diagonalization ($\lambda_0 = +3/4$, $\Delta_{\mathrm{diag}} = 0$ on $E_0 = W_{\mathrm{rev}}$; $\lambda_1 = -1/4$, $\Delta_{\mathrm{diag}} = -2$ on $E_1 = W_{\mathrm{dir}} + \frac{1}{2}W_{\mathrm{rev}}$), exact all-orders iterated Ward powers $\Mop^k W_{\mathrm{dir}} = (-\frac{1}{4})^k W_{\mathrm{dir}} + \frac{1}{2}((-\frac{1}{4})^k - (\frac{3}{4})^k)W_{\mathrm{rev}}$, and exact exponential flow $e^{s\Mop} W_{\mathrm{dir}}$; (4)~dominated-flow two-step Haar integration by parts transferring $\sum_{a=1}^3 D_{1,a} D_{2,a}$ from a density $\rho$ to $W_{\mathrm{dir}}$ with coefficients $(-1/4, -1/2)$, independently certified by exact $S^3$ polynomial-moment integration on $\SU(2)^2$ (exact non-zero witness $-5/32 = -\frac{1}{4}(-1/8) - \frac{1}{2}(3/8)$); (5)~an exact analytical benchmark on the nested figure-eight two-dimensional $\SU(2)$ heat-kernel model ($\E[W_{\mathrm{dir}}] = \frac{1}{2}(3e^{-2t_1}-1)e^{-3t_2/4}$ with exact zero-crossing threshold $t_1^* = \frac{1}{2}\ln 3$, $\E[W_{\mathrm{rev}}] = e^{-3t_2/4}$), directly confirming both the crossing Ward identity and the weak four-face area equation $(2\partial_{t_2} - \partial_{t_1})\E[W_{\mathrm{dir}}] = \frac{1}{2}\E[W_{\mathrm{dir}}] + \E[W_{\mathrm{rev}}]$ with program heat-time factor $\kappa = 2$; and (6)~a universal strict non-pointwise obstruction theorem proving $[(2\partial_{t_2} - \partial_{t_1})\rho_{t_1,t_2} + 2\sum_a D_{1,a}D_{2,a}\rho_{t_1,t_2}](I_2,I_2) = -\partial_{t_1}\rho_{t_1,t_2}(I_2,I_2) > 0$ for all $t_1, t_2 > 0$, complemented by an exact rational non-identity counterexample (residual $-1/52 \neq 0$). An explicit verification boundary ledger separates compiled Lean theorems, zero-float SymPy certificates, analytic proofs, and the remaining open geometric input required for a general planar Makeenko--Migdal area equation.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction, Revision Summary, and Claim Boundary}
+\label{sec:intro}
+
+The Makeenko--Migdal loop equation~\cite{MakeenkoMigdal1979} expresses an alternating sum of face-area derivatives around a transverse self-intersection of a Wilson loop in two-dimensional Yang--Mills theory as a linear combination of the resolved loops obtained by reconnecting the strands at the crossing. In the rigorous probabilistic constructions on the plane~\cite{Levy2017,DriverHallKemp2017} and on compact surfaces~\cite{DriverGabrielHallKemp2017,Driver2019,Sengupta1997}, the local mechanism factorizes into two sharply distinct layers:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Geometric area-to-generator conversion:} using Migdal heat-kernel convolution~\cite{Migdal1975} and extended gauge invariance of the embedded crossing holonomies, the alternating four-face derivative $A_t = \partial_{t_1} - \partial_{t_2} + \partial_{t_3} - \partial_{t_4}$ acting on the measure is weakly rewritten as a mixed invariant Lie-algebraic derivative of the edge-space density $\rho_t$~\cite[Eq.~(50)]{DriverHallKemp2017}.
+  \item \textbf{Finite-edge generator transfer and algebraic closure:} two integrations by parts with respect to product Haar measure $\mu_H^E$ on $\SU(N)^E$ transfer the mixed Lie-algebra derivatives from $\rho_t$ onto the Wilson trace word, where the $\su(N)$ Fierz completeness identity splits the trace. For $\SU(2)$, the Cayley--Hamilton trace--skein identity eliminates double traces altogether and closes linearly on single traces—the algebraic mechanism underlying both exact 2D computations and modern finite-$N$ loop-bootstrap approaches~\cite{KazakovZheng2024}.
+\end{enumerate}
+
+Version~1 of this record (\texttt{ARR-2026-3B7MWNSJS18TYAA4}) connected two separate machine-checked layers in an earlier Lean~4/Mathlib development—trace--skein closure~\cite{ErikssonSkein2026} and Haar integration by parts~\cite{ErikssonHaarIBP2026}, alongside companion crossing-geometry modules~\cite{ErikssonExtendedGauge2026,Eriksson2DYM2026}—to compile a single finite-edge $\SU(2)$ crossing Ward identity for the direct word $W_{\mathrm{dir}}$. However, version~1 suffered from four structural limitations that prevented independent verification and obscured the full mathematical structure: (a)~its code depended on an unpublished external Mathlib repository pinned to a release-candidate toolchain with 2{,}913 build jobs; (b)~it treated only one edge orientation ($W_{\mathrm{dir}}$) and did not identify the closed 2D representation-theoretic eigenstructure or iterated Ward hierarchy; (c)~it asserted the heat-time conversion factor $\kappa = 2$ and the non-pointwise character of the four-face relation conceptually without any worked heat-kernel calculation or explicit counterexample; and (d)~it provided no public MIT repository, zero-float symbolic suite, or continuous integration.
+
+\paragraph{What is upgraded in Version~2.}
+This revision resolves all four deficiencies while strictly preserving version~1's honest claim boundary:
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Complete self-containment and zero-Mathlib Lean~4.36.0 artifact:} All 37~machine-checked theorems compile in a single standalone zero-Mathlib Lean~4.36.0 file (\path{lean/SU2CrossingWard.lean}) under \path{-DwarningAsError=true} with zero \texttt{sorry}, zero warnings, zero \path{native_decide}, and axioms verified strictly within \texttt{[propext, Classical.choice, Quot.sound]} (\path{lean/AuditAxioms.lean}).
+  \item \textbf{General-$\SU(N)$ comparison and full $\SU(2)$ multi-orientation closure:} Section~\ref{sec:fierz} proves the exact $\su(N)$ Fierz contraction for arbitrary $N \ge 2$ (verified symbolically for $N \in \{2,3,4,5\}$) and derives exact single-trace closures for all four crossing/orientation words ($W_{\mathrm{dir}}$, $W_{\mathrm{rev}}$, opposite-orientation $W^{(-)}$, and factorized two-loop $W_{\mathrm{split}}$).
+  \item \textbf{Exact 2D Clebsch--Gordan singlet--triplet diagonalization and iterated Ward hierarchy:} Section~\ref{sec:subspace} shows that $\Mop = \sum_{a=1}^3 D_{2,a} D_{1,a}$ stabilizes $\operatorname{span}\{W_{\mathrm{dir}}, W_{\mathrm{rev}}\}$ with exact upper-triangular matrix $M = \bigl(\begin{smallmatrix}-1/4 & -1/2 \\ 0 & 3/4\end{smallmatrix}\bigr)$, diagonalizes it via the $\frac{1}{2}\otimes\frac{1}{2} = 0 \oplus 1$ singlet--triplet eigenbasis, and proves the closed-form $k$-th power $\Mop^k$ for all $k \in \N$ and exact exponential flow $e^{s\Mop}$.
+  \item \textbf{Exact $S^3$ Haar IBP verification and nested figure-eight heat-kernel benchmark:} Sections~\ref{sec:ward}--\ref{sec:benchmark} verify Theorem~\ref{thm:ward} directly by exact rational $S^3$ polynomial-moment integration on $\SU(2)^2$ (yielding $-5/32 = -\frac{1}{4}(-1/8) - \frac{1}{2}(3/8)$), solve the nested figure-eight 2D $\SU(2)$ heat-kernel model in closed form to confirm $\kappa = 2$, and prove a universal strict non-pointwise obstruction at $(I_2,I_2)$ for all $t_1, t_2 > 0$ plus an explicit rational unit-quaternion witness.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Claim and verification-boundary ledger for \texttt{ARR-2026-3B7MWNSJS18TYAA4} v2. Every claim is assigned to its exact certification layer; open geometric items are strictly outside the theorems proved here.}
+\label{tab:ledger}
+\small
+\begin{tabular}{@{}p{5.8cm}p{3.9cm}p{5.0cm}@{}}
+\toprule
+\textbf{Mathematical Statement} & \textbf{Certification Layer} & \textbf{Exact Scope / Reference} \\
+\midrule
+Cayley--Klein $\SU(2)\cong S^3$ homomorphism, Pauli Lie/anticommutator/Casimir/Killing algebra & Lean~4.36.0 (Thms~1--18) + Zero-float SymPy (Suite~1) & Universal over $\Z[i]$ / $\C$; exact Killing form $B=-2I_3$ \\
+One-parameter trig flows $\gamma_a(t)=\exp(tT_a)$, Lemma~2.1, $[D_{1,a},D_{2,b}]=0$ & Analytic proof + Lean~4.36.0 jets (Thms~19--22) + SymPy (Suite~1) & Dual-number jets in Lean; real $\cos/\sin$ calculus in text \& SymPy \\
+General-$\SU(N)$ Fierz contraction \& Casimir sum $c_{\mathrm{split}}+c_{\mathrm{contact}}=-C_F(N)$ & Analytic proof + Lean~4.36.0 (Thm~32) + SymPy $N=2..5$ (Suite~2) & Exact for all $N\ge 2$; tensor completeness checked $N\le 5$ \\
+Pointwise $\SU(2)$ single-trace closure for $W_{\mathrm{dir}}, W_{\mathrm{rev}}, W^{(-)}, W_{\mathrm{split}}$ & Lean~4.36.0 (Thms~23--28) + Zero-float SymPy (Suite~2) & Universal for all $G,H,A,B,U_1,U_2$ ($\det=1$ for $H^{-1}=\adj H$) \\
+2D singlet--triplet eigenbasis, minimal poly, all-orders $\Mop^k$ ($k\in\N$), $e^{s\Mop}$ & Lean~4.36.0 (Thms~29--31, all $k\in\N$) + SymPy (Suite~3) & Exact rational matrix powers by induction; $\exp(sM)$ in text/SymPy \\
+Two-step Haar IBP transfer \& Crossing Ward Identity (Thm~\ref{thm:ward}, Cor~\ref{cor:iterated_ward}) & Analytic DCT proof + Lean~4.36.0 abstract IBP (Thms~33--34) + exact $S^3$ SymPy (Suite~4) & Dominated-flow Bochner calculus proved analytically; linearity/IBP closure in Lean; exact $S^3$ test $-5/32$ in SymPy \\
+Nested figure-eight heat-kernel benchmark ($\kappa=2$) \& strict non-pointwise obstruction & Analytic proof + Lean~4.36.0 (Thms~35--37) + Zero-float SymPy (Suite~5) & Exact closed-form expectations; residual $-\partial_{t_1}\rho(I_2,I_2)>0$ for all $t_1,t_2>0$ \\
+\midrule
+General planar weak four-face identity for arbitrary multi-crossing graphs & \textbf{OPEN} & Requires embedded crossing geometry \& extended gauge invariance \\
+Full Makeenko--Migdal area equation on planar/compact surfaces & \textbf{OPEN} & Conditional on the preceding open geometric assembly \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Quaternion Realization of $\SU(2)$, Pauli Lie Algebra, and Crossing Flows}
+\label{sec:setup}
+
+For any complex $2\times 2$ matrix $M \in M_2(\C)$, denote its unnormalized trace by $\Tr(M) = M_{00}+M_{11}$, its normalized trace by
+\begin{equation}
+  \tr_2(M) := \frac{1}{2}\Tr(M),
+  \label{eq:tr2}
+\end{equation}
+and its classical adjugate by $\adj\bigl(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\bigr) = \bigl(\begin{smallmatrix}d&-b\\-c&a\end{smallmatrix}\bigr)$. On $M_2(\C)$, the identities $M\,\adj(M) = \det(M)\,I_2$, $M + \adj(M) = \Tr(M)\,I_2$, and $\adj(AB) = \adj(B)\adj(A)$ hold unconditionally; when $\det(M) = 1$ (in particular for $M \in \SU(2)$), $\adj(M) = M^{-1}$.
+
+\subsection{Cayley--Klein realization and Pauli generators}
+
+Let $\mathbb{H} = \{q_0 + q_1\mathbf{i} + q_2\mathbf{j} + q_3\mathbf{k} : q_\mu \in \R\}$ be Hamilton's quaternions with $\mathbf{i}^2 = \mathbf{j}^2 = \mathbf{k}^2 = \mathbf{i}\mathbf{j}\mathbf{k} = -1$, conjugate $\bar{q} = q_0 - q_1\mathbf{i} - q_2\mathbf{j} - q_3\mathbf{k}$, and squared norm $\|q\|^2 = \sum_{\mu=0}^3 q_\mu^2$. Define the standard Pauli matrices
+\[
+  \sigma_1 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+  \sigma_2 = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \qquad
+  \sigma_3 = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix},
+\]
+and the normalized skew-Hermitian Lie-algebra basis $T_a := \frac{i}{2}\sigma_a \in \su(2)$ ($a \in \{1,2,3\}$), explicitly
+\begin{equation}
+  T_1 = \begin{pmatrix} 0 & i/2 \\ i/2 & 0 \end{pmatrix}, \qquad
+  T_2 = \begin{pmatrix} 0 & 1/2 \\ -1/2 & 0 \end{pmatrix}, \qquad
+  T_3 = \begin{pmatrix} i/2 & 0 \\ 0 & -i/2 \end{pmatrix}.
+  \label{eq:pauli_gens}
+\end{equation}
+
+\begin{proposition}[Cayley--Klein homomorphism and Pauli Lie algebra]
+\label{prop:pauli}
+Define $U : \mathbb{H} \to M_2(\C)$ by
+\begin{equation}
+  U(q) := q_0 I_2 + 2 q_1 T_3 + 2 q_2 T_2 + 2 q_3 T_1 =
+  \begin{pmatrix} q_0 + i q_1 & q_2 + i q_3 \\ -q_2 + i q_3 & q_0 - i q_1 \end{pmatrix}.
+  \label{eq:ck_map}
+\end{equation}
+Then for all $p, q \in \mathbb{H}$ and $a, b \in \{1,2,3\}$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.0em]
+  \item $U(pq) = U(p)U(q)$, $\det U(q) = \|q\|^2$, $U(q)U(q)^\dagger = \|q\|^2 I_2$, $U(\bar{q}) = U(q)^\dagger = \adj(U(q))$, and $\tr_2(U(q)) = q_0$. In particular, $U$ restricts to a Lie-group isomorphism $S^3 \xrightarrow{\;\sim\;} \SU(2)$.
+  \item Each $T_a$ is traceless and skew-Hermitian ($\Tr(T_a)=0$, $T_a^\dagger = -T_a$), and satisfies
+  \begin{align}
+    [T_a, T_b] &= -\varepsilon_{abc} T_c, &
+    \{T_a, T_b\} &= -\frac{1}{2}\delta_{ab} I_2, &
+    \sum_{a=1}^3 T_a^2 &= -\frac{3}{4} I_2, \label{eq:pauli_alg} \\
+    \Tr(T_a T_b) &= -\frac{1}{2}\delta_{ab}, &
+    \tr_2(T_a T_b) &= -\frac{1}{4}\delta_{ab}, &
+    B_{\su(2)}(T_a, T_b) &= \Tr(\ad_{T_a}\ad_{T_b}) = -2\delta_{ab}, \label{eq:pauli_forms}
+  \end{align}
+  where $\varepsilon_{123} = +1$ is the Levi--Civita symbol.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Direct matrix expansion of~\eqref{eq:ck_map} gives $(i\sigma_3)(i\sigma_2) = -\sigma_3\sigma_2 = i\sigma_1$ and cyclic permutations, matching $\mathbf{i}\mathbf{j}=\mathbf{k}$; the determinant, unitarity, adjugate, and trace identities follow entrywise (Lean Theorems~10--13). For~\eqref{eq:pauli_alg}, $\sigma_a\sigma_b = \delta_{ab}I_2 + i\varepsilon_{abc}\sigma_c$ implies $T_a T_b = -\frac{1}{4}\delta_{ab} I_2 - \frac{1}{2}\varepsilon_{abc} T_c$, yielding the commutator, anticommutator, Casimir $\sum_a T_a^2 = -\frac{3}{4}I_2$, and trace inner product (Lean Theorems~14--18). From $[T_a, T_b] = -\varepsilon_{abc} T_c$, the matrix entries $(\ad_{T_a})_{cb} = -\varepsilon_{abc}$ give $B_{\su(2)}(T_a,T_b) = \sum_{c,d}\varepsilon_{adc}\varepsilon_{bcd} = -2\delta_{ab} = 4\Tr(T_a T_b)$.
+\end{proof}
+
+\subsection{Crossing words, one-parameter Pauli flows, and distinct-edge commutativity}
+
+Let $E$ be a finite edge set, let $e_1, e_2 \in E$ be distinct ($e_1 \neq e_2$), and write $U = (U_e)_{e\in E} \in \SU(2)^E$. Fix arbitrary background holonomies $A, B \in \SU(2)$ representing the complementary strand segments between $e_1$ and $e_2$, and set $G(U) := A U_{e_1}$, $H(U) := B U_{e_2}$. The direct and reverse single-trace crossing words are
+\begin{equation}
+  W_{\mathrm{dir}}(U) := \tr_2(A U_{e_1} B U_{e_2}) = \tr_2(GH), \qquad
+  W_{\mathrm{rev}}(U) := \tr_2\bigl(A U_{e_1} (B U_{e_2})^{-1}\bigr) = \tr_2(G H^{-1}).
+  \label{eq:words}
+\end{equation}
+We also consider the opposite-orientation crossing word $W^{(-)}(U) := \tr_2(A U_{e_1} B U_{e_2}^{-1})$ (with reverse partner $W^{(-)}_{\mathrm{rev}}(U) := \tr_2(A U_{e_1} B^{-1} U_{e_2}^{-1})$) and the factorized two-loop word $W_{\mathrm{split}}(U) := \tr_2(A U_{e_1})\tr_2(B U_{e_2})$.
+
+For $a \in \{1,2,3\}$ and $t \in \R$, define the concrete one-parameter $\SU(2)$ curves with $c(t) := \cos(t/2)$ and $s(t) := \sin(t/2)$:
+\begin{equation}
+  \gamma_a(t) := \exp(t T_a) = c(t) I_2 + 2 s(t) T_a \in \SU(2).
+  \label{eq:curves}
+\end{equation}
+Explicitly,
+\[
+  \gamma_1(t) = \begin{pmatrix} c(t) & i s(t) \\ i s(t) & c(t) \end{pmatrix}, \quad
+  \gamma_2(t) = \begin{pmatrix} c(t) & s(t) \\ -s(t) & c(t) \end{pmatrix}, \quad
+  \gamma_3(t) = \begin{pmatrix} c(t) + i s(t) & 0 \\ 0 & c(t) - i s(t) \end{pmatrix}.
+\]
+Each $\gamma_a$ satisfies $\gamma_a(0) = I_2$, $\gamma_a(s+t) = \gamma_a(s)\gamma_a(t)$, $\det \gamma_a(t) = c(t)^2 + s(t)^2 = 1$, $\gamma_a(t)^\dagger = \gamma_a(-t)$, and entrywise derivative $\gamma_a'(t) = \gamma_a(t) T_a$ (in particular $\gamma_a'(0) = T_a$). For $e \in E$, define the right-multiplicative coordinate flow $R_{e,\gamma} : \R \times \SU(2)^E \to \SU(2)^E$ by
+\begin{equation}
+  \bigl(R_{e,\gamma}(t, U)\bigr)_j :=
+  \begin{cases}
+    U_e \gamma(t), & j = e, \\
+    U_j, & j \neq e.
+  \end{cases}
+  \label{eq:right_action}
+\end{equation}
+For any differentiable $f : \SU(2)^E \to \C$, denote the right-invariant directional derivative along $\gamma_a$ at edge $e_k$ ($k \in \{1,2\}$) by
+\[
+  (D_{k,a} f)(U) := \left.\frac{d}{dt}\right|_{t=0} f\bigl(R_{e_k,\gamma_a}(t, U)\bigr).
+\]
+
+\begin{lemma}[Entrywise matrix-word and inverse-word differentiation]
+\label{lem:word_deriv}
+Let $\gamma : \R \to \SU(2)$ be entrywise differentiable at $t = 0$ with $\gamma(0) = I_2$ and $\gamma'(0) = X \in M_2(\C)$. Then for all $P, Q \in M_2(\C)$ and $U_0 \in \SU(2)$:
+\begin{align}
+  \left.\frac{d}{dt}\right|_{t=0} \tr_2\bigl(P U_0 \gamma(t) Q\bigr) &= \tr_2(P U_0 X Q), \label{eq:word_deriv_pos} \\
+  \left.\frac{d}{dt}\right|_{t=0} \tr_2\bigl(P (U_0 \gamma(t))^{-1} Q\bigr) &= -\tr_2(P X U_0^{-1} Q). \label{eq:word_deriv_neg}
+\end{align}
+\end{lemma}
+\begin{proof}
+Expanding the two diagonal entries of $P U_0 \gamma(t) Q$ expresses $\tr_2(P U_0 \gamma(t) Q)$ as an affine linear combination of the four entries $\gamma(t)_{ij}$, so linearity of scalar differentiation yields~\eqref{eq:word_deriv_pos}. For~\eqref{eq:word_deriv_neg}, $(U_0\gamma(t))^{-1} = \gamma(t)^{-1} U_0^{-1} = \adj(\gamma(t)) U_0^{-1}$; since $\gamma(t)\gamma(t)^{-1} = I_2$, differentiating at $t=0$ gives $(\gamma^{-1})'(0) = -X$, and linearity yields~\eqref{eq:word_deriv_neg}. Both identities are also verified algebraically as exact dual-number jets in $M_2(\Z[i])[\varepsilon]/(\varepsilon^2)$ (Lean Theorems~19--21).
+\end{proof}
+
+\begin{theorem}[Certified crossing derivatives and distinct-edge commutativity]
+\label{thm:certified_derivs}
+For every $e_1 \neq e_2$ in $E$, $A, B \in \SU(2)$, $U \in \SU(2)^E$, and $a, b \in \{1,2,3\}$:
+\begin{align}
+  D_{1,a} W_{\mathrm{dir}}(U) &= \tr_2(A U_{e_1} T_a B U_{e_2}), \label{eq:d1_dir} \\
+  D_{2,b} D_{1,a} W_{\mathrm{dir}}(U) &= D_{1,a} D_{2,b} W_{\mathrm{dir}}(U) = \tr_2(A U_{e_1} T_a B U_{e_2} T_b), \label{eq:d21_dir} \\
+  D_{2,b} D_{1,a} W_{\mathrm{rev}}(U) &= D_{1,a} D_{2,b} W_{\mathrm{rev}}(U) = -\tr_2(A U_{e_1} T_a T_b U_{e_2}^{-1} B^{-1}), \label{eq:d21_rev} \\
+  D_{2,b} D_{1,a} W^{(-)}(U) &= D_{1,a} D_{2,b} W^{(-)}(U) = -\tr_2(A U_{e_1} T_a B T_b U_{e_2}^{-1}). \label{eq:d21_opp}
+\end{align}
+In particular, $[D_{1,a}, D_{2,b}] = 0$ on all smooth observables depending on $(U_{e_1}, U_{e_2})$.
+\end{theorem}
+\begin{proof}
+Since $e_1 \neq e_2$, the coordinate flows $R_{e_1,\gamma_a}(s,\cdot)$ and $R_{e_2,\gamma_b}(t,\cdot)$ act on disjoint coordinates and commute: $R_{e_2,\gamma_b}(t, R_{e_1,\gamma_a}(s, U)) = R_{e_1,\gamma_a}(s, R_{e_2,\gamma_b}(t, U))$. Because each word is a smooth (polynomial in entries of $\gamma_a(s),\gamma_b(t)$) function of $(s,t)$, Schwarz's theorem guarantees $[D_{1,a}, D_{2,b}] = 0$. Applying Lemma~\ref{lem:word_deriv} with $\gamma = \gamma_a$ (and $\gamma = \gamma_b$) and $\gamma_a'(0) = T_a$ yields~\eqref{eq:d1_dir}--\eqref{eq:d21_opp}. Note in~\eqref{eq:d21_rev} that $(B U_{e_2})^{-1} = U_{e_2}^{-1} B^{-1}$, so the insertion $-T_b$ to the left of $U_{e_2}^{-1}$ lands directly adjacent to $T_a$ on the right of $U_{e_1}$ (Lean Theorem~22; SymPy Suite~1).
+\end{proof}
+
+\section{General-$\SU(N)$ Fierz Contraction and $\SU(2)$ Multi-Orientation Closure}
+\label{sec:fierz}
+
+Before specializing to $\SU(2)$, we establish the exact finite-$N$ Fierz contraction for $\SU(N)$ to isolate which part of the crossing identity is universal in $N$ and which part is $\SU(2)$-specific single-trace closure.
+
+\begin{proposition}[General-$\SU(N)$ Fierz contraction and Casimir consistency]
+\label{prop:suN_fierz}
+Let $N \ge 2$ and let $\{T_a\}_{a=1}^{N^2-1}$ be a basis of $\su(N)$ normalized by $\Tr(T_a T_b) = -\frac{1}{2}\delta_{ab}$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.0em]
+  \item \textbf{Tensor completeness:} For all $1 \le i,j,k,l \le N$,
+  \begin{equation}
+    \sum_{a=1}^{N^2-1} (T_a)_{ij} (T_a)_{kl} = -\frac{1}{2}\left(\delta_{il}\delta_{jk} - \frac{1}{N}\delta_{ij}\delta_{kl}\right).
+    \label{eq:fierz_tensor}
+  \end{equation}
+  \item \textbf{Normalized crossing contraction:} Writing $\tr_N(M) := \frac{1}{N}\Tr(M)$, for all $G, H \in M_N(\C)$,
+  \begin{equation}
+    \sum_{a=1}^{N^2-1} \tr_N(G T_a H T_a) = c_{\mathrm{split}}(N)\,\tr_N(G)\tr_N(H) + c_{\mathrm{contact}}(N)\,\tr_N(GH),
+    \label{eq:fierz_suN}
+  \end{equation}
+  with $c_{\mathrm{split}}(N) = -\frac{N}{2}$ and $c_{\mathrm{contact}}(N) = \frac{1}{2N}$.
+  \item \textbf{Same-edge Casimir consistency:} Setting $H = I_N$ in~\eqref{eq:fierz_suN} yields
+  \begin{equation}
+    \sum_{a=1}^{N^2-1} T_a^2 = -C_F(N)\,I_N, \qquad
+    C_F(N) = \frac{N^2 - 1}{2N} = -\bigl(c_{\mathrm{split}}(N) + c_{\mathrm{contact}}(N)\bigr).
+    \label{eq:casimir_suN}
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Equip $M_N(\C)$ with the Hilbert--Schmidt inner product $\langle X, Y \rangle = \Tr(X^\dagger Y)$. The $N^2$ matrices $\{\frac{1}{\sqrt{N}} I_N\} \cup \{\sqrt{2}\,T_a\}_{a=1}^{N^2-1}$ form an orthonormal basis of $M_N(\C)$ (using $T_a^\dagger = -T_a$ and $\Tr(T_a^\dagger T_b) = -\Tr(T_a T_b) = \frac{1}{2}\delta_{ab}$). Expanding the rank-one matrix unit $E_{ji}$ in this basis gives $E_{ji} = \frac{1}{N}\delta_{ij} I_N - 2\sum_{a=1}^{N^2-1} (T_a)_{ij} T_a$ (using $\Tr(T_a^\dagger E_{ji}) = -(T_a)_{ij}$). Taking the $(k,l)$ entry immediately gives~\eqref{eq:fierz_tensor}. Contracting~\eqref{eq:fierz_tensor} with $G_{li} H_{jk}$ and dividing by $N$ gives
+\begin{align*}
+  \sum_{a=1}^{N^2-1} \tr_N(G T_a H T_a)
+  &= -\frac{1}{2N}\left(\Tr(G)\Tr(H) - \frac{1}{N}\Tr(GH)\right) \\
+  &= -\frac{N}{2}\tr_N(G)\tr_N(H) + \frac{1}{2N}\tr_N(GH).
+\end{align*}
+Setting $H = I_N$ gives $\sum_a \tr_N(G T_a^2) = \bigl(-\frac{N}{2} + \frac{1}{2N}\bigr)\tr_N(G) = -\frac{N^2-1}{2N}\tr_N(G)$ for all $G$, proving~\eqref{eq:casimir_suN} (Lean Theorem~32; explicitly verified entrywise via exact generalized Gell-Mann bases for $N \in \{2,3,4,5\}$ in SymPy Suite~2; Table~\ref{tab:suN}).
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact finite-$N$ Fierz crossing coefficients and fundamental Casimir $C_F(N)$ verified in Lean~4.36.0 (Theorem~32, all $N\ge 1$) and entrywise in zero-float SymPy (Suite~2, $N \in \{2,3,4,5\}$).}
+\label{tab:suN}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$N$ & $\dim \su(N) = N^2 - 1$ & $c_{\mathrm{split}}(N) = -N/2$ & $c_{\mathrm{contact}}(N) = 1/(2N)$ & $C_F(N) = (N^2-1)/(2N)$ \\
+\midrule
+2 & 3  & $-1$    & $1/4$  & $3/4$  \\
+3 & 8  & $-3/2$  & $1/6$  & $4/3$  \\
+4 & 15 & $-2$    & $1/8$  & $15/8$ \\
+5 & 24 & $-5/2$  & $1/10$ & $12/5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In 't~Hooft scaling ($\lambda = g^2 N$ fixed as $N\to\infty$), dividing~\eqref{eq:fierz_suN} by $N$ leaves the planar double-trace splitting $-\frac{1}{2}\tr_N(G)\tr_N(H)$ while the contact term $+\frac{1}{2N^2}\tr_N(GH)$ vanishes at $O(1/N^2)$. At $N=2$, the double-trace term is exact and reduces back to single traces by the $\SL(2,\C)$ Cayley--Hamilton skein identity.
+
+\begin{theorem}[Complete pointwise $\SU(2)$ single-trace closure across orientations]
+\label{thm:pointwise_closure}
+Define the Pauli-summed mixed crossing operator $\Mop := \sum_{a=1}^3 D_{2,a} D_{1,a}$. For all $e_1 \neq e_2$ in $E$, $A, B \in \SU(2)$, and $U \in \SU(2)^E$ (with $G = A U_{e_1}$, $H = B U_{e_2}$):
+\begin{enumerate}[label=(\roman*),leftmargin=2.0em]
+  \item \textbf{Cayley--Hamilton trace--skein identity:}
+  \begin{equation}
+    \tr_2(G)\tr_2(H) = \frac{1}{2}\bigl(\tr_2(GH) + \tr_2(GH^{-1})\bigr).
+    \label{eq:skein}
+  \end{equation}
+  \item \textbf{Direct crossing word:}
+  \begin{equation}
+    \Mop W_{\mathrm{dir}}(U) = -\frac{1}{4} W_{\mathrm{dir}}(U) - \frac{1}{2} W_{\mathrm{rev}}(U).
+    \label{eq:closure_dir}
+  \end{equation}
+  \item \textbf{Reverse crossing resolution:}
+  \begin{equation}
+    \Mop W_{\mathrm{rev}}(U) = +\frac{3}{4} W_{\mathrm{rev}}(U).
+    \label{eq:closure_rev}
+  \end{equation}
+  \item \textbf{Opposite-orientation crossing word:}
+  \begin{equation}
+    \Mop W^{(-)}(U) = +\frac{1}{4} W^{(-)}(U) + \frac{1}{2} W^{(-)}_{\mathrm{rev}}(U).
+    \label{eq:closure_opp}
+  \end{equation}
+  \item \textbf{Factorized two-loop word:}
+  \begin{equation}
+    \Mop W_{\mathrm{split}}(U) = -\frac{1}{8} W_{\mathrm{dir}}(U) + \frac{1}{8} W_{\mathrm{rev}}(U).
+    \label{eq:closure_split}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i)~For any $H \in \SL(2,\C)$, $H + H^{-1} = H + \adj(H) = \Tr(H) I_2 = 2\tr_2(H) I_2$. Left-multiplying by $G$ and applying $\tr_2$ gives $2\tr_2(G)\tr_2(H) = \tr_2(GH) + \tr_2(GH^{-1})$ (Lean Theorems~5--8).
+(ii)~By Theorem~\ref{thm:certified_derivs} and Proposition~\ref{prop:suN_fierz} at $N=2$,
+\[
+  \Mop W_{\mathrm{dir}} = \sum_{a=1}^3 \tr_2(G T_a H T_a) = -\tr_2(G)\tr_2(H) + \frac{1}{4}\tr_2(GH).
+\]
+Substituting~\eqref{eq:skein} gives $-\frac{1}{2}(\tr_2(GH)+\tr_2(GH^{-1})) + \frac{1}{4}\tr_2(GH) = -\frac{1}{4}W_{\mathrm{dir}} - \frac{1}{2}W_{\mathrm{rev}}$ (Lean Theorems~23 and~25).
+(iii)~By~\eqref{eq:d21_rev} and~\eqref{eq:pauli_alg},
+\[
+  \Mop W_{\mathrm{rev}} = -\sum_{a=1}^3 \tr_2(A U_{e_1} T_a^2 U_{e_2}^{-1} B^{-1}) = -\left(-\frac{3}{4}\right)\tr_2(A U_{e_1} U_{e_2}^{-1} B^{-1}) = +\frac{3}{4} W_{\mathrm{rev}}
+\]
+(Lean Theorem~26).
+(iv)~By~\eqref{eq:d21_opp} and cyclicity of $\tr_2$, $\Mop W^{(-)} = -\sum_{a=1}^3 \tr_2((U_{e_2}^{-1} A U_{e_1}) T_a B T_a)$. Applying part~(ii) with $\tilde{G} = U_{e_2}^{-1} A U_{e_1}$ and $\tilde{H} = B$ gives $+\frac{1}{4}\tr_2(\tilde{G} B) + \frac{1}{2}\tr_2(\tilde{G} B^{-1}) = +\frac{1}{4}W^{(-)} + \frac{1}{2}W^{(-)}_{\mathrm{rev}}$ (Lean Theorem~27).
+(v)~By~\eqref{eq:skein}, $W_{\mathrm{split}} = \frac{1}{2}(W_{\mathrm{dir}} + W_{\mathrm{rev}})$, so linearity with~(ii)--(iii) yields $\Mop W_{\mathrm{split}} = \frac{1}{2}\bigl((-\frac{1}{4}W_{\mathrm{dir}}-\frac{1}{2}W_{\mathrm{rev}}) + \frac{3}{4}W_{\mathrm{rev}}\bigr) = -\frac{1}{8}W_{\mathrm{dir}} + \frac{1}{8}W_{\mathrm{rev}}$, matching the direct Fierz computation $\sum_a \tr_2(G T_a)\tr_2(H T_a) = -\frac{1}{4}\tr_2(GH) + \frac{1}{4}\tr_2(G)\tr_2(H)$ (Lean Theorems~24 and~28).
+\end{proof}
+
+\section{Exact 2D Singlet--Triplet Subspace and Iterated Ward Hierarchy}
+\label{sec:subspace}
+
+A structural consequence missed in version~1 is that~\eqref{eq:closure_dir} and~\eqref{eq:closure_rev} together show that the crossing operator $\Mop$ closes on a \emph{two-dimensional} invariant subspace of observables, governed directly by the $\SU(2)$ Clebsch--Gordan decomposition $\frac{1}{2}\otimes\frac{1}{2} = 0 \oplus 1$.
+
+\begin{theorem}[Singlet--triplet diagonalization of the crossing operator]
+\label{thm:subspace}
+Fix $e_1 \neq e_2$ and $A, B \in \SU(2)$, and set $\mathcal{V}_{A,B} := \operatorname{span}_{\C}\{W_{\mathrm{dir}}, W_{\mathrm{rev}}\}$. Denote the single-edge Pauli Laplacians by $\Delta_k := \sum_{a=1}^3 D_{k,a}^2$ ($k \in \{1,2\}$) and the total diagonal right-action Laplacian by $\Delta_{\mathrm{diag}} := \sum_{a=1}^3 (D_{1,a} + D_{2,a})^2 = \Delta_1 + \Delta_2 + 2\Mop$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.0em]
+  \item $\mathcal{V}_{A,B}$ is invariant under $\Mop$, $\Delta_1$, $\Delta_2$, and $\Delta_{\mathrm{diag}}$, with exact column action
+  \begin{equation}
+    \Mop \begin{pmatrix} W_{\mathrm{dir}} \\ W_{\mathrm{rev}} \end{pmatrix}
+    = M \begin{pmatrix} W_{\mathrm{dir}} \\ W_{\mathrm{rev}} \end{pmatrix}, \qquad
+    M := \begin{pmatrix} -1/4 & -1/2 \\ 0 & 3/4 \end{pmatrix},
+    \label{eq:M_mat}
+  \end{equation}
+  $\Delta_1 = \Delta_2 = -\frac{3}{4} I_2$ on $\mathcal{V}_{A,B}$, and $\Delta_{\mathrm{diag}} = -\frac{3}{2}I_2 + 2M = \bigl(\begin{smallmatrix}-2 & -1 \\ 0 & 0\end{smallmatrix}\bigr)$.
+  \item $M$ satisfies the minimal polynomial identity $(M + \frac{1}{4} I_2)(M - \frac{3}{4} I_2) = 0$ and is diagonalized by the singlet--triplet eigenbasis
+  \begin{equation}
+    E_0 := W_{\mathrm{rev}}, \qquad E_1 := W_{\mathrm{dir}} + \frac{1}{2} W_{\mathrm{rev}},
+    \label{eq:eigenbasis}
+  \end{equation}
+  which satisfy
+  \begin{align}
+    \Mop E_0 &= +\frac{3}{4} E_0, & \Delta_{\mathrm{diag}} E_0 &= 0 \quad (\text{spin-}0\text{ singlet, } j=0), \label{eq:singlet} \\
+    \Mop E_1 &= -\frac{1}{4} E_1, & \Delta_{\mathrm{diag}} E_1 &= -2 E_1 \quad (\text{spin-}1\text{ triplet, } j=1). \label{eq:triplet}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:M_mat} combines~\eqref{eq:closure_dir} and~\eqref{eq:closure_rev}. For the single-edge Laplacians, $\Delta_1 W_{\mathrm{dir}} = \sum_a \tr_2(A U_{e_1} T_a^2 B U_{e_2}) = -\frac{3}{4} W_{\mathrm{dir}}$, and identically for $\Delta_2 W_{\mathrm{dir}}$, $\Delta_1 W_{\mathrm{rev}}$, and $\Delta_2 W_{\mathrm{rev}}$ using $\sum_a T_a^2 = -\frac{3}{4}I_2$. Since $[D_{1,a}, D_{2,a}] = 0$ (Theorem~\ref{thm:certified_derivs}), $\Delta_{\mathrm{diag}} = \Delta_1 + \Delta_2 + 2\Mop = -\frac{3}{2}I_2 + 2M$. Direct matrix multiplication verifies $(M+\frac{1}{4}I_2)(M-\frac{3}{4}I_2) = 0$, $\Mop E_0 = \frac{3}{4} E_0$, $\Delta_{\mathrm{diag}} E_0 = 0$ (reflecting invariance of $W_{\mathrm{rev}} = \tr_2(A (U_{e_1} U_{e_2}^{-1}) B^{-1})$ under diagonal right multiplication $(U_{e_1},U_{e_2})\mapsto (U_{e_1}g, U_{e_2}g)$), $\Mop E_1 = (-\frac{1}{4}W_{\mathrm{dir}} - \frac{1}{2}W_{\mathrm{rev}}) + \frac{1}{2}(\frac{3}{4}W_{\mathrm{rev}}) = -\frac{1}{4}(W_{\mathrm{dir}} + \frac{1}{2}W_{\mathrm{rev}}) = -\frac{1}{4} E_1$, and $\Delta_{\mathrm{diag}} E_1 = (-\frac{3}{2} - \frac{1}{2}) E_1 = -2 E_1 = -j(j+1) E_1$ at $j=1$ (Lean Theorems~29--30; SymPy Suite~3).
+\end{proof}
+
+\begin{theorem}[All-orders iterated crossing hierarchy and exponential flow]
+\label{thm:iterated}
+For every integer $k \ge 0$ and every $s \in \R$,
+\begin{align}
+  M^k &= \begin{pmatrix} (-1/4)^k & \frac{1}{2}\bigl((-1/4)^k - (3/4)^k\bigr) \\ 0 & (3/4)^k \end{pmatrix}, \label{eq:Mk} \\
+  \Mop^k W_{\mathrm{dir}} &= \left(-\frac{1}{4}\right)^k W_{\mathrm{dir}} + \frac{1}{2}\left[\left(-\frac{1}{4}\right)^k - \left(\frac{3}{4}\right)^k\right] W_{\mathrm{rev}}, \label{eq:iterated_W} \\
+  e^{s\Mop} W_{\mathrm{dir}} &= e^{-s/4} W_{\mathrm{dir}} + \frac{1}{2}\bigl(e^{-s/4} - e^{3s/4}\bigr) W_{\mathrm{rev}}. \label{eq:exp_flow}
+\end{align}
+\end{theorem}
+\begin{proof}
+Since $W_{\mathrm{dir}} = E_1 - \frac{1}{2} E_0$ and $W_{\mathrm{rev}} = E_0$, Theorem~\ref{thm:subspace} gives
+\[
+  \Mop^k W_{\mathrm{dir}} = \left(-\frac{1}{4}\right)^k E_1 - \frac{1}{2}\left(\frac{3}{4}\right)^k E_0
+  = \left(-\frac{1}{4}\right)^k W_{\mathrm{dir}} + \frac{1}{2}\left[\left(-\frac{1}{4}\right)^k - \left(\frac{3}{4}\right)^k\right] W_{\mathrm{rev}}.
+\]
+Inductive verification of~\eqref{eq:Mk} over exact rationals is machine-checked for all $k \in \N$ in Lean Theorem~31. Summing $\sum_{k=0}^\infty \frac{s^k}{k!} M^k$ (absolutely convergent for all $s \in \R$) yields~\eqref{eq:exp_flow} (SymPy Suite~3; Table~\ref{tab:iterated} and Figure~\ref{fig:arch}(a)).
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact rational weights in the iterated crossing identity $\Mop^k W_{\mathrm{dir}} = c_{\mathrm{dir}}(k) W_{\mathrm{dir}} + c_{\mathrm{rev}}(k) W_{\mathrm{rev}}$ and singlet power $(3/4)^k$ for $k = 0,\dots,8$ (verified in Lean Theorem~31 for all $k\in\N$ and SymPy Suite~3).}
+\label{tab:iterated}
+\small
+\begin{tabular}{@{}rccc@{}}
+\toprule
+$k$ & $c_{\mathrm{dir}}(k) = (-1/4)^k$ & $c_{\mathrm{rev}}(k) = \frac{1}{2}((-1/4)^k - (3/4)^k)$ & Singlet $(3/4)^k$ \\
+\midrule
+0 & $1$           & $0$            & $1$ \\
+1 & $-1/4$        & $-1/2$         & $3/4$ \\
+2 & $1/16$        & $-1/4$         & $9/16$ \\
+3 & $-1/64$       & $-7/32$        & $27/64$ \\
+4 & $1/256$       & $-5/32$        & $81/256$ \\
+5 & $-1/1024$     & $-61/512$      & $243/1024$ \\
+6 & $1/4096$      & $-91/1024$     & $729/4096$ \\
+7 & $-1/16384$    & $-547/8192$    & $2187/16384$ \\
+8 & $1/65536$     & $-205/4096$    & $6561/65536$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_crossing_ward_architecture.pdf}
+\caption{(a)~Exact rational weights $c_{\mathrm{dir}}(k)$, $c_{\mathrm{rev}}(k)$, and $(3/4)^k$ in the iterated crossing Ward hierarchy $\Mop^k W_{\mathrm{dir}}$ (Theorem~\ref{thm:iterated}), showing rapid oscillatory triplet decay $(-1/4)^k$ versus slower singlet decay $(3/4)^k$. (b)~Architecture of the verified finite-edge Ward chain and its explicit boundary relative to the open general planar four-face identity.}
+\label{fig:arch}
+\end{figure}
+
+\section{Haar Integration by Parts and the Finite-Edge Crossing Ward Identity}
+\label{sec:ward}
+
+Equip $\SU(2)^E$ with the normalized product Haar probability measure $\mu_H^E = \bigotimes_{e\in E} \mu_H$. Because $\mu_H$ is right-invariant on $\SU(2)$, each coordinate flow $R_{e,\gamma_a}(t,\cdot)$ preserves $\mu_H^E$: for every $f \in L^1(\SU(2)^E, \mu_H^E)$ and $t \in \R$,
+\begin{equation}
+  \int_{\SU(2)^E} f\bigl(R_{e,\gamma_a}(t, U)\bigr)\,d\mu_H^E(U) = \int_{\SU(2)^E} f(U)\,d\mu_H^E(U).
+  \label{eq:haar_inv}
+\end{equation}
+
+\begin{definition}[Dominated-flow regularity record]
+\label{def:domflow}
+Let $e \in E$ and $a \in \{1,2,3\}$. A pair of measurable functions $(f, g)$ on $\SU(2)^E$ satisfies \emph{dominated-flow regularity} along $(e, a)$ if there exist $\delta > 0$, a constant $C > 0$, and measurable functions $D_{e,a} f, D_{e,a} g$ such that for every $U \in \SU(2)^E$ and $|t| < \delta$:
+\begin{enumerate}[label=(\alph*),leftmargin=2.0em]
+  \item $t \mapsto f(R_{e,\gamma_a}(t,U))$ and $t \mapsto g(R_{e,\gamma_a}(t,U))$ are differentiable on $(-\delta,\delta)$ with derivatives at $t=0$ equal to $(D_{e,a} f)(U)$ and $(D_{e,a} g)(U)$;
+  \item $|f(R_{e,\gamma_a}(t,U))| \le C$, $|g(R_{e,\gamma_a}(t,U))| \le C$, $|\frac{d}{dt} f(R_{e,\gamma_a}(t,U))| \le C$, and $|\frac{d}{dt} g(R_{e,\gamma_a}(t,U))| \le C$.
+\end{enumerate}
+\end{definition}
+
+Note that any smooth function $\rho \in C^2(\SU(2)^E)$ (in particular any finite linear combination of matrix coefficients or the positive-time heat-kernel density $\rho_t$ for $t > 0$) automatically satisfies Definition~\ref{def:domflow} on the compact manifold $\SU(2)^E$.
+
+\begin{lemma}[Single-step and two-step Haar generator transfer]
+\label{lem:haar_ibp}
+If $(f, g)$ satisfies Definition~\ref{def:domflow} along $(e, a)$, then
+\begin{equation}
+  \int_{\SU(2)^E} (D_{e,a} f)(U)\,g(U)\,d\mu_H^E(U) = -\int_{\SU(2)^E} f(U)\,(D_{e,a} g)(U)\,d\mu_H^E(U).
+  \label{eq:ibp1}
+\end{equation}
+Consequently, for distinct $e_1, e_2 \in E$, if $(D_{2,a}\rho, W)$ satisfies Definition~\ref{def:domflow} along $(e_1, a)$ and $(\rho, D_{1,a} W)$ satisfies Definition~\ref{def:domflow} along $(e_2, a)$, then the two minus signs cancel:
+\begin{equation}
+  \int_{\SU(2)^E} (D_{1,a} D_{2,a}\rho)(U)\,W(U)\,d\mu_H^E(U)
+  = \int_{\SU(2)^E} \rho(U)\,(D_{2,a} D_{1,a} W)(U)\,d\mu_H^E(U).
+  \label{eq:ibp2}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Set $F(t) := \int_{\SU(2)^E} f(R_{e,\gamma_a}(t,U))\,g(R_{e,\gamma_a}(t,U))\,d\mu_H^E(U)$. By right-invariance~\eqref{eq:haar_inv}, $F(t) = F(0)$ is constant, so $F'(0) = 0$. On $(-\delta,\delta)$, the product rule and the uniform bound in Definition~\ref{def:domflow}(b) dominate $\bigl|\frac{d}{dt}[f(R_{e,\gamma_a}(t,U))g(R_{e,\gamma_a}(t,U))]\bigr| \le 2C^2 \in L^1(\mu_H^E)$. By the dominated convergence theorem (differentiation under the integral sign),
+\[
+  0 = F'(0) = \int_{\SU(2)^E} \bigl[(D_{e,a} f)(U)\,g(U) + f(U)\,(D_{e,a} g)(U)\bigr]\,d\mu_H^E(U),
+\]
+proving~\eqref{eq:ibp1}. Applying~\eqref{eq:ibp1} first on $e_1$ to $(D_{2,a}\rho, W)$ and then on $e_2$ to $(\rho, D_{1,a}W)$ yields~\eqref{eq:ibp2} (abstract transfer formalized in Lean Theorem~33).
+\end{proof}
+
+\begin{theorem}[Finite-edge $\SU(2)$ crossing Ward identity]
+\label{thm:ward}
+Let $e_1 \neq e_2$ in $E$, $A, B \in \SU(2)$, and suppose $\rho : \SU(2)^E \to \C$ satisfies the six dominated-flow records of Lemma~\ref{lem:haar_ibp} (two transfers in each Pauli direction $a \in \{1,2,3\}$) with $W = W_{\mathrm{dir}}$. Then
+\begin{equation}
+\begin{aligned}
+  &\int_{\SU(2)^E} \left(\sum_{a=1}^3 D_{1,a} D_{2,a}\rho(U)\right) W_{\mathrm{dir}}(U)\,d\mu_H^E(U) \\
+  &\qquad = \int_{\SU(2)^E} \rho(U)\left(-\frac{1}{4} W_{\mathrm{dir}}(U) - \frac{1}{2} W_{\mathrm{rev}}(U)\right) d\mu_H^E(U).
+\end{aligned}
+  \label{eq:ward_main}
+\end{equation}
+\end{theorem}
+\begin{proof}
+By Definition~\ref{def:domflow}(b), all six integrands $(D_{1,a}D_{2,a}\rho)W_{\mathrm{dir}}$ and $\rho(D_{2,a}D_{1,a}W_{\mathrm{dir}})$ are bounded and measurable, hence integrable against the probability measure $\mu_H^E$. Linearity of the integral and three applications of~\eqref{eq:ibp2} give
+\[
+  \int \left(\sum_{a=1}^3 D_{1,a} D_{2,a}\rho\right) W_{\mathrm{dir}}\,d\mu_H^E
+  = \int \rho\,\left(\Mop W_{\mathrm{dir}}\right) d\mu_H^E.
+\]
+Substituting Theorem~\ref{thm:pointwise_closure}(ii) pointwise inside the right-hand integral yields~\eqref{eq:ward_main} (abstract integral closure formalized in Lean Theorem~34).
+\end{proof}
+
+\begin{corollary}[Iterated crossing Ward hierarchy]
+\label{cor:iterated_ward}
+Let $\mathcal{L}_{12} := \sum_{a=1}^3 D_{1,a} D_{2,a}$ denote the density-side mixed Pauli operator. For any $\rho \in C^{2k}(\SU(2)^E)$ ($k \ge 0$),
+\begin{equation}
+\begin{aligned}
+  &\int_{\SU(2)^E} (\mathcal{L}_{12}^k \rho)(U)\,W_{\mathrm{dir}}(U)\,d\mu_H^E(U) \\
+  &\quad = \int_{\SU(2)^E} \rho(U)\left[\left(-\frac{1}{4}\right)^k W_{\mathrm{dir}}(U)
+    + \frac{1}{2}\left(\left(-\frac{1}{4}\right)^k - \left(\frac{3}{4}\right)^k\right) W_{\mathrm{rev}}(U)\right] d\mu_H^E(U).
+\end{aligned}
+  \label{eq:ward_iterated}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Because $\SU(2)^E$ is compact and $\rho \in C^{2k}(\SU(2)^E)$, induction on $k$ applies Lemma~\ref{lem:haar_ibp} to obtain $\int (\mathcal{L}_{12}^k \rho)\,W_{\mathrm{dir}}\,d\mu_H^E = \int \rho\,(\Mop^k W_{\mathrm{dir}})\,d\mu_H^E$, and Theorem~\ref{thm:iterated} evaluates $\Mop^k W_{\mathrm{dir}}$.
+\end{proof}
+
+\paragraph{Exact $S^3$ Haar-moment verification on $\SU(2)^2$.}
+Under the Cayley--Klein isomorphism $\SU(2) \cong S^3 \subset \R^4$ of Proposition~\ref{prop:pauli}, normalized Haar measure $\mu_H$ is the uniform probability measure on $S^3$, whose polynomial moments are exactly rational:
+\begin{equation}
+  \int_{S^3} q_0^{2a} q_1^{2b} q_2^{2c} q_3^{2d}\,d\mu_H(q)
+  = \frac{(2a-1)!!\,(2b-1)!!\,(2c-1)!!\,(2d-1)!!}{2^{a+b+c+d}\,(a+b+c+d+1)!},
+  \label{eq:s3_moments}
+\end{equation}
+and zero whenever any exponent is odd (cross-checked directly against the 3D Hopf-angle integral $\frac{\sin(2\alpha)}{4\pi^2}\,d\alpha\,d\beta\,d\gamma$ in SymPy Suite~4). Taking $E = \{1,2\}$, $A = B = I_2$, and the smooth even test density $\rho_{\mathrm{even}}(U_1,U_2) := (1 + 2\tr_2(U_1)^2)\tr_2(U_1^{-1}U_2)$, direct integration of both sides of~\eqref{eq:ward_main} via~\eqref{eq:s3_moments} yields the exact non-zero rational values (SymPy Suite~4):
+\[
+  \int_{\SU(2)^2} (\mathcal{L}_{12}\rho_{\mathrm{even}})\,W_{\mathrm{dir}}\,d\mu_H^2 = -\frac{5}{32}, \;\;
+  \int_{\SU(2)^2} \rho_{\mathrm{even}} W_{\mathrm{dir}}\,d\mu_H^2 = -\frac{1}{8}, \;\;
+  \int_{\SU(2)^2} \rho_{\mathrm{even}} W_{\mathrm{rev}}\,d\mu_H^2 = +\frac{3}{8},
+\]
+confirming $-\frac{1}{4}\bigl(-\frac{1}{8}\bigr) - \frac{1}{2}\bigl(\frac{3}{8}\bigr) = \frac{1}{32} - \frac{6}{32} = -\frac{5}{32}$ identically without floating-point arithmetic.
+
+\section{Nested Figure-Eight Benchmark and Non-Pointwise Obstruction}
+\label{sec:benchmark}
+
+We now connect Theorem~\ref{thm:ward} quantitatively to the two-dimensional $\SU(2)$ Yang--Mills heat kernel, verifying the exact heat-time conversion $\kappa = 2$ on a concrete planar crossing and proving why the area-to-generator bridge cannot hold pointwise on densities.
+
+\subsection{Weyl integration, Peter--Weyl characters, and $\kappa = 2$ heat-time scaling}
+
+Every $g \in \SU(2)$ is conjugate to $\operatorname{diag}(e^{i\theta}, e^{-i\theta})$ with $\theta \in [0,\pi]$. By the Weyl integration formula, for any integrable class function $f$ on $\SU(2)$,
+\[
+  \int_{\SU(2)} f(g)\,d\mu_H(g) = \frac{2}{\pi}\int_0^\pi f(\theta)\sin^2\theta\,d\theta.
+\]
+The irreducible characters $\chi_n(\theta) := \frac{\sin((n+1)\theta)}{\sin\theta} = U_n(\cos\theta)$ ($n \in \N$, dimension $d_n = n+1$) form an orthonormal basis of $L^2_{\mathrm{class}}(\SU(2),\mu_H)$. On class functions, the Pauli Laplacian $\Delta_P := \sum_{a=1}^3 D_a^2$ acts radially as $\Delta_P f(\theta) = \frac{1}{4}(f''(\theta) + 2\cot\theta\,f'(\theta))$, giving exact Casimir eigenvalues
+\begin{equation}
+  \Delta_P \chi_n = -c_n \chi_n, \qquad c_n := \frac{n(n+2)}{4} \quad (c_0 = 0,\; c_1 = \tfrac{3}{4},\; c_2 = 2,\; c_3 = \tfrac{15}{4},\; c_4 = 6).
+  \label{eq:casimir_spec}
+\end{equation}
+The program heat kernel $K_t(g) := \sum_{n=0}^\infty (n+1) e^{-c_n t} \chi_n(g)$ ($t > 0$) solves $\partial_t K_t = \Delta_P K_t$, whereas Driver--Hall--Kemp~\cite{DriverHallKemp2017} use heat time $s$ solving $\partial_s R_s = \frac{1}{2}\Delta_P R_s$ with eigenvalues $c_n^{\mathrm{DHK}} = \frac{n(n+2)}{8} = \frac{1}{2} c_n$ (Lean Theorem~35; SymPy Suite~4). Thus $K_t = R_{2t}$, and $\partial_t = 2\partial_s$, giving the heat-time conversion factor $\kappa = 2$.
+
+\subsection{Exact solution of the nested figure-eight crossing}
+
+Consider the planar nested figure-eight loop with a single transverse self-intersection, enclosing an inner disk of area $t_1 > 0$, an outer annular crescent of area $t_2 > 0$, and the unbounded exterior of area $t_3 = \infty$. Choosing two edges with holonomies $U_1, U_2 \in \SU(2)$ such that the inner face has holonomy $V_1 = U_1$ and the outer crescent has holonomy $V_2 = U_1^{-1} U_2$ (so $U_2 = V_1 V_2$), the exact two-dimensional Yang--Mills density on $\SU(2)^2$ is
+\begin{equation}
+  \rho_{t_1, t_2}(U_1, U_2) := K_{t_1}(U_1)\,K_{t_2}(U_1^{-1} U_2),
+  \label{eq:nested_rho}
+\end{equation}
+and the crossing word with $A = B = I_2$ is $W_{\mathrm{dir}}(U_1,U_2) = \tr_2(U_1 U_2) = \tr_2(V_1^2 V_2)$, while its reverse resolution is $W_{\mathrm{rev}}(U_1,U_2) = \tr_2(U_1 U_2^{-1}) = \tr_2(V_2^{-1}) = \tr_2(V_2)$. At this crossing, the four adjacent face quadrants carry areas $(t_1, t_2, \infty, t_2)$, so the alternating four-face operator $A_t$ reduces to $A_t = 2\partial_{t_2} - \partial_{t_1}$ (with signs assigning $+$ to the two $t_2$-quadrants and $-$ to the $t_1$ and $\infty$ quadrants).
+
+\begin{theorem}[Exact nested figure-eight benchmark and $\kappa = 2$ confirmation]
+\label{thm:nested}
+For every $t_1, t_2 > 0$, under the exact 2D Yang--Mills density~\eqref{eq:nested_rho}:
+\begin{enumerate}[label=(\roman*),leftmargin=2.0em]
+  \item The exact crossing and resolution expectations are
+  \begin{equation}
+    \E_{t_1,t_2}[W_{\mathrm{dir}}] = \frac{1}{2}\bigl(3 e^{-2t_1} - 1\bigr) e^{-3t_2/4}, \qquad
+    \E_{t_1,t_2}[W_{\mathrm{rev}}] = e^{-3t_2/4}.
+    \label{eq:nested_exp}
+  \end{equation}
+  In particular, $\E_{t_1,t_2}[W_{\mathrm{dir}}]$ reverses sign at the exact inner area $t_1^* = \frac{1}{2}\ln 3 \approx 0.5493$, independently of $t_2$.
+  \item Both the finite-edge crossing Ward identity (Theorem~\ref{thm:ward}) and the weak four-face Makeenko--Migdal identity with $\kappa = 2$ hold in closed form:
+  \begin{align}
+    \int_{\SU(2)^2} (\mathcal{L}_{12}\rho_{t_1,t_2})\,W_{\mathrm{dir}}\,d\mu_H^2
+    &= -\frac{1}{4}\E_{t_1,t_2}[W_{\mathrm{dir}}] - \frac{1}{2}\E_{t_1,t_2}[W_{\mathrm{rev}}]
+     = -\frac{3}{8}\bigl(e^{-2t_1} + 1\bigr)e^{-3t_2/4}, \label{eq:nested_ward} \\
+    (2\partial_{t_2} - \partial_{t_1})\E_{t_1,t_2}[W_{\mathrm{dir}}]
+    &= -2\int_{\SU(2)^2} (\mathcal{L}_{12}\rho_{t_1,t_2})\,W_{\mathrm{dir}}\,d\mu_H^2
+     = \frac{1}{2}\E_{t_1,t_2}[W_{\mathrm{dir}}] + \E_{t_1,t_2}[W_{\mathrm{rev}}]. \label{eq:nested_mm}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i)~Changing variables $(U_1,U_2) \mapsto (V_1, V_2) = (U_1, U_1^{-1}U_2)$ preserves $\mu_H^2$ by left-invariance of $\mu_H$. Since $K_t$ is a class function and $\int_{\SU(2)} \chi_1(g) g_{ij}\,d\mu_H(g) = \frac{1}{2}\delta_{ij}$, we obtain
+\[
+  \int_{\SU(2)} K_{t_2}(V_2)\,(V_2)_{ij}\,d\mu_H(V_2) = e^{-3t_2/4}\delta_{ij}.
+\]
+Hence $\E[W_{\mathrm{rev}}] = \E[\tr_2(V_2)] = e^{-3t_2/4}$ and $\E[W_{\mathrm{dir}}] = e^{-3t_2/4}\,\E[\tr_2(V_1^2)]$. By the Chebyshev trace identity $\Tr(V_1^2) = \Tr(V_1)^2 - 2 = \chi_2(V_1) - \chi_0(V_1)$ (Lean Theorem~9), $\tr_2(V_1^2) = \frac{1}{2}(\chi_2(V_1) - \chi_0(V_1))$. Integrating against $K_{t_1}(V_1)$ with $c_0 = 0, c_2 = 2$ and $d_0=1, d_2=3$ gives $\E[\tr_2(V_1^2)] = \frac{1}{2}(3e^{-2t_1} - 1)$, proving~\eqref{eq:nested_exp}.
+(ii)~Since $\rho_{t_1,t_2} \in C^\infty(\SU(2)^2)$ for $t_1, t_2 > 0$, Theorem~\ref{thm:ward} immediately gives~\eqref{eq:nested_ward}. Directly differentiating~\eqref{eq:nested_exp} gives
+\begin{align*}
+  (2\partial_{t_2} - \partial_{t_1})\E_{t_1,t_2}[W_{\mathrm{dir}}]
+  &= \left[-\frac{3}{4}(3e^{-2t_1}-1) + 3e^{-2t_1}\right] e^{-3t_2/4} \\
+  &= \frac{3}{4}\bigl(e^{-2t_1} + 1\bigr)e^{-3t_2/4}
+   = \frac{1}{2}\E[W_{\mathrm{dir}}] + \E[W_{\mathrm{rev}}],
+\end{align*}
+matching $-2\int (\mathcal{L}_{12}\rho_{t_1,t_2}) W_{\mathrm{dir}}\,d\mu_H^2$ identically (Lean Theorem~36; SymPy Suite~5; Figure~\ref{fig:bench}(a)). In Driver--Hall--Kemp time $s_k = 2t_k$, the factor $2$ cancels to $(2\partial_{s_2}-\partial_{s_1})\E[W_{\mathrm{dir}}] = \frac{1}{4}\E[W_{\mathrm{dir}}] + \frac{1}{2}\E[W_{\mathrm{rev}}]$.
+\end{proof}
+
+\subsection{Universal strict non-pointwise obstruction}
+
+Version~1 emphasized that the four-face identity~\eqref{eq:nested_mm} holds only \emph{weakly} against crossing-certified observables and must not be promoted to a pointwise identity on densities. The nested figure-eight density~\eqref{eq:nested_rho} yields a two-line universal proof of this obstruction.
+
+\begin{theorem}[Strict non-pointwise obstruction]
+\label{thm:obstruction}
+For the nested figure-eight heat-kernel density $\rho_{t_1,t_2}(U_1,U_2) = K_{t_1}(U_1) K_{t_2}(U_1^{-1}U_2)$, define the pointwise Makeenko--Migdal residual
+\[
+  \mathcal{R}_{t_1,t_2}(U_1,U_2) := (2\partial_{t_2} - \partial_{t_1})\rho_{t_1,t_2}(U_1,U_2) + 2(\mathcal{L}_{12}\rho_{t_1,t_2})(U_1,U_2).
+\]
+Then at the identity configuration $(U_1,U_2) = (I_2, I_2)$, for \textbf{every} $t_1, t_2 > 0$:
+\begin{equation}
+  \mathcal{R}_{t_1,t_2}(I_2, I_2) = -\partial_{t_1}\rho_{t_1,t_2}(I_2,I_2) = K_{t_2}(I_2)\sum_{n=1}^\infty (n+1)^2 c_n e^{-c_n t_1} > 0.
+  \label{eq:obstruction}
+\end{equation}
+Consequently, $(2\partial_{t_2}-\partial_{t_1})\rho_{t_1,t_2} \neq -2\mathcal{L}_{12}\rho_{t_1,t_2}$ pointwise for all positive face areas $(t_1,t_2)$.
+\end{theorem}
+\begin{proof}
+Under $U_2 \mapsto U_2 \gamma_a(s)$, $V_2 = U_1^{-1}U_2 \mapsto V_2 \gamma_a(s)$, so $D_{2,a}\rho = K_{t_1}(U_1)(R_a K_{t_2})(V_2)$. Under $U_1 \mapsto U_1 \gamma_a(r)$, $V_2 \mapsto \gamma_a(-r) V_2$, so by the product rule
+\[
+  \mathcal{L}_{12}\rho_{t_1,t_2}(U_1,U_2) = \sum_{a=1}^3 (R_a K_{t_1})(U_1)(R_a K_{t_2})(V_2) - K_{t_1}(U_1)\sum_{a=1}^3 (L_a R_a K_{t_2})(V_2).
+\]
+Because $K_{t_2}$ is a class function (central), left and right directional derivatives agree ($L_a K_{t_2} = R_a K_{t_2}$), so $\sum_a L_a R_a K_{t_2} = \Delta_P K_{t_2} = \partial_{t_2} K_{t_2}$. Moreover, since $K_t(g^{-1}) = K_t(g)$, every $t$-slice $s \mapsto K_t(\gamma_a(s))$ is even in $s$, forcing $(R_a K_t)(I_2) = 0$ for all $a \in \{1,2,3\}$. Evaluating at $(I_2, I_2)$ therefore kills the cross-gradient term and yields $\mathcal{L}_{12}\rho_{t_1,t_2}(I_2,I_2) = -\partial_{t_2}\rho_{t_1,t_2}(I_2,I_2)$. Substituting into $\mathcal{R}_{t_1,t_2}(I_2,I_2)$ cancels $2\partial_{t_2}\rho$ and leaves $-\partial_{t_1}\rho_{t_1,t_2}(I_2,I_2)$, which is strictly positive since $K_{t_2}(I_2) > 1$ and every $n \ge 1$ term $(n+1)^2 c_n e^{-c_n t_1}$ is strictly positive (Lean Theorem~37; Figure~\ref{fig:bench}(b)).
+\end{proof}
+
+\begin{remark}[Explicit rational non-identity counterexample]
+The obstruction is not confined to $(I_2,I_2)$: for the fundamental $n=1$ mode $\rho^{(1)}_{t_1,t_2}(U_1,U_2) = e^{-\frac{3}{4}(t_1+t_2)}\tr_2(U_1)\tr_2(U_1^{-1}U_2)$ evaluated at the exact rational unit quaternions $q_1 = (3/5, 4/5, 0, 0)$ and $q_2 = (5/13, 0, 12/13, 0)$ ($\|q_1\|^2 = \|q_2\|^2 = 1$), factoring out $e^{-\frac{3}{4}(t_1+t_2)}$ gives $\rho^{(1)}_{\mathrm{sp}} = \frac{9}{65}$, $(2\partial_{t_2}-\partial_{t_1})\rho^{(1)}_{\mathrm{sp}} = -\frac{27}{260}$, $\mathcal{L}_{12}\rho^{(1)}_{\mathrm{sp}} = \frac{11}{260}$, and non-zero residual $-\frac{27}{260} + 2\cdot\frac{11}{260} = -\frac{1}{52} \neq 0$ (SymPy Suite~5).
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_nested_figure8_benchmark.pdf}
+\caption{(a)~Exact nested figure-eight expectation $\E_{t_1,t_2}[W_{\mathrm{dir}}]$ (reversing sign at $t_1^* = \frac{1}{2}\ln 3$) and alternating area derivative $(2\partial_{t_2}-\partial_{t_1})\E[W_{\mathrm{dir}}] = \frac{1}{2}\E[W_{\mathrm{dir}}] + \E[W_{\mathrm{rev}}]$ for $t_2 \in \{0.2, 0.8\}$, confirming $\kappa = 2$. (b)~Exact pointwise residual $\mathcal{R}_{t_1,t_2}(I_2,I_2) = -\partial_{t_1}\rho_{t_1,t_2}(I_2,I_2) > 0$ at $t_2=0.5$ across heat-kernel truncations $M \in \{1,2,3,12\}$, illustrating Theorem~\ref{thm:obstruction}.}
+\label{fig:bench}
+\end{figure}
+
+\section{Formal Architecture, Zero-Float Suite, and Reproducibility}
+\label{sec:formal}
+
+The complete verification bundle is published under the MIT license (code/Lean/tests), CC-BY-4.0 (manuscript), and CC0-1.0 (data/metadata) at \url{https://github.com/lluiseriksson/su2-crossing-ward-identity-v2} (release tag \texttt{v1.0.0}) with automated GitHub Actions CI verifying both Lean~4.36.0 and the zero-float Python/SymPy suite on every push and release tag:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Standalone zero-Mathlib Lean~4.36.0} (modules \path{lean/SU2CrossingWard.lean} and \path{lean/AuditAxioms.lean}): Compiles under Lean~4.36.0~\cite{deMouraUllrich2021} core (\texttt{Init}/\texttt{Std}) via
+  \begin{center}
+  \small\texttt{lean -DwarningAsError=true -o SU2CrossingWard.olean SU2CrossingWard.lean}\\
+  \small\texttt{LEAN\_PATH=. lean -DwarningAsError=true AuditAxioms.lean}
+  \end{center}
+  with zero Mathlib, zero \texttt{sorry}, zero warnings, and zero \path{native_decide}. All 37~audited theorems depend strictly on standard logical axioms within \texttt{[propext, Classical.choice, Quot.sound]} (5~theorems use only \texttt{[propext]}; 4~use only \texttt{[propext, Quot.sound]}). Appendix~\ref{app:lean} lists every audited declaration verbatim.
+  \item \textbf{AST-audited zero-float Python/SymPy suite} (\path{src/ast_zero_float_audit.py}, \path{src/exact_verify.py}, \path{tests/test_su2_crossing_ward.py}): An AST walker verifies zero \texttt{float}/\texttt{complex} literals, zero \texttt{float()} casts, zero \texttt{numpy}/\texttt{scipy}/\texttt{math} imports, and zero \texttt{.evalf()} calls across \path{exact_verify.py} and the test suite. Five exact suites (6/6 \texttt{pytest -W error}) regenerate \path{data/verification_certificates.json}, certifying every symbolic identity, table entry, $S^3$ Haar integral, and rational witness in this paper.
+\end{enumerate}
+
+\section{Conclusion and Open Interface}
+\label{sec:conclusion}
+
+We have delivered a self-contained, formally verified finite-edge $\SU(2)$ crossing Ward framework connecting Pauli generator differentiation, general-$\SU(N)$ versus $\SU(2)$ Fierz--skein closure across all four crossing orientations, the exact 2D Clebsch--Gordan singlet--triplet eigenstructure and all-orders iterated Ward hierarchy, dominated-flow two-step Haar integration by parts, and an exact nested figure-eight 2D heat-kernel benchmark that quantitatively confirms $\kappa = 2$ and proves a universal strict non-pointwise obstruction at $(I_2, I_2)$.
+
+The remaining bottleneck toward a fully mechanized Makeenko--Migdal area equation on arbitrary planar or compact-surface graphs remains sharply localized: proving the weak four-face area-to-generator identity for general embedded multi-crossing Wilson graphs from extended gauge invariance of the surrounding face holonomies~\cite{DriverHallKemp2017,ErikssonExtendedGauge2026}. Until that geometric assembly is formalized in full generality, the theorems proved here certify the finite-dimensional crossing Ward layer and the exact nested figure-eight benchmark, not a general Makeenko--Migdal area theorem.
+
+\appendix
+\section{Audited Lean~4.36.0 Theorem Index (37 Declarations)}
+\label{app:lean}
+
+Every theorem below is compiled in \path{lean/SU2CrossingWard.lean} under Lean~4.36.0 (\path{-DwarningAsError=true}, zero Mathlib) and audited via \texttt{\#print axioms} in \path{lean/AuditAxioms.lean}. Axioms key: \texttt{P}~=~\texttt{[propext]}, \texttt{PQ}~=~\texttt{[propext,} \texttt{Quot.sound]}, and \texttt{PCQ}~=~\texttt{[propext,} \texttt{Classical.choice,} \texttt{Quot.sound]}.
+
+{\footnotesize
+\begin{longtable}{@{}rllp{5.8cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Lean Declaration} & \textbf{Axioms} & \textbf{Paper Correspondence} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Lean Declaration} & \textbf{Axioms} & \textbf{Paper Correspondence} \\
+\midrule
+\endhead
+1  & \texttt{Mat2.tr\_mul\_comm} & \texttt{PCQ} & Trace cyclicity $\Tr(AB)=\Tr(BA)$ \\
+2  & \texttt{Mat2.mul\_assoc} & \texttt{PCQ} & Associativity in $M_2(\Z[i])$ \\
+3  & \texttt{Mat2.det\_mul} & \texttt{PCQ} & Determinant multiplicativity \\
+4  & \texttt{Mat2.adj\_mul} & \texttt{PCQ} & Adjugate anti-multiplicativity \\
+5  & \texttt{Mat2.cayley\_hamilton} & \texttt{PCQ} & Cayley--Hamilton $G^2-\Tr(G)G+\det(G)I=0$ \\
+6  & \texttt{Mat2.add\_adj\_eq\_tr\_id} & \texttt{PCQ} & $G+\adj(G)=\Tr(G)I$ \\
+7  & \texttt{Mat2.mul\_adj\_eq\_det\_id} & \texttt{PCQ} & $G\adj(G)=\det(G)I$ \\
+8  & \texttt{Mat2.trace\_skein\_exact} & \texttt{PCQ} & Trace--skein identity~\eqref{eq:skein} \\
+9  & \texttt{Mat2.chebyshev\_trace\_square} & \texttt{PCQ} & $\Tr(V^2)=\Tr(V)^2-2\det(V)$ (Thm~\ref{thm:nested}) \\
+10 & \texttt{Quat.toMat2\_mul} & \texttt{PCQ} & Cayley--Klein homomorphism $U(pq)=U(p)U(q)$ \\
+11 & \texttt{Quat.toMat2\_det} & \texttt{PCQ} & $\det U(q)=\|q\|^2$ (Prop~\ref{prop:pauli}(i)) \\
+12 & \texttt{Quat.toMat2\_unitary} & \texttt{PCQ} & Unitarity \& $U(\bar{q})=U(q)^\dagger=\adj(U(q))$ \\
+13 & \texttt{Quat.toMat2\_tr} & \texttt{PCQ} & $\Tr(U(q))=2q_0$ ($\tr_2(U(q))=q_0$) \\
+14 & \texttt{pauli\_traceless\_skew} & \texttt{P} & $T_a$ traceless \& skew-Hermitian \\
+15 & \texttt{pauli\_commutators} & \texttt{P} & $[T_a,T_b]=-\varepsilon_{abc}T_c$~\eqref{eq:pauli_alg} \\
+16 & \texttt{pauli\_anticommutators} & \texttt{P} & $\{T_a,T_b\}=-\frac{1}{2}\delta_{ab}I_2$~\eqref{eq:pauli_alg} \\
+17 & \texttt{pauli\_casimir} & \texttt{P} & $\sum_a T_a^2=-\frac{3}{4}I_2$~\eqref{eq:pauli_alg} \\
+18 & \texttt{pauli\_trace\_orthog} & \texttt{P} & $\Tr(T_aT_b)=-\frac{1}{2}\delta_{ab}$~\eqref{eq:pauli_forms} \\
+19 & \texttt{DualMat.jet\_matrix\_word\_deriv} & \texttt{PCQ} & Algebraic jet Lemma~\ref{lem:word_deriv}~\eqref{eq:word_deriv_pos} \\
+20 & \texttt{DualMat.invRightFlow\_jet\_inverse} & \texttt{PCQ} & Inverse flow jet consistency \\
+21 & \texttt{DualMat.jet\_inverse\_word\_deriv} & \texttt{PCQ} & Inverse-word jet Lemma~\ref{lem:word_deriv}~\eqref{eq:word_deriv_neg} \\
+22 & \texttt{distinct\_edge\_generators\_commute} & \texttt{PCQ} & Commutativity $[D_{1,a},D_{2,b}]=0$ (Thm~\ref{thm:certified_derivs}) \\
+23 & \texttt{fierz\_rank2\_exact} & \texttt{PCQ} & Rank-2 Fierz contraction (Prop~\ref{prop:suN_fierz}, $N=2$) \\
+24 & \texttt{fierz\_split\_exact} & \texttt{PCQ} & Factorized-trace Fierz identity \\
+25 & \texttt{pointwise\_single\_trace\_closure\_dir} & \texttt{PCQ} & Direct closure $(-1/4,-1/2)$~\eqref{eq:closure_dir} \\
+26 & \texttt{pointwise\_closure\_rev} & \texttt{PCQ} & Reverse closure $+3/4$~\eqref{eq:closure_rev} \\
+27 & \texttt{pointwise\_closure\_opposite\_orientation} & \texttt{PCQ} & Opposite-orientation $(+1/4,+1/2)$~\eqref{eq:closure_opp} \\
+28 & \texttt{pointwise\_closure\_split} & \texttt{PCQ} & Factorized two-loop $(-1/8,+1/8)$~\eqref{eq:closure_split} \\
+29 & \texttt{crossing\_matrix\_minimal\_poly} & \texttt{PQ} & $(M+\frac{1}{4}I)(M-\frac{3}{4}I)=0$ (Thm~\ref{thm:subspace}) \\
+30 & \texttt{singlet\_triplet\_eigenbasis} & \texttt{PQ} & Eigenbasis $(E_0,E_1)$ \& $\Delta_{\mathrm{diag}}$ (Thm~\ref{thm:subspace}) \\
+31 & \texttt{iterated\_crossing\_matrix\_exact} & \texttt{PCQ} & Closed-form $M^k$ for all $k\in\N$ (Thm~\ref{thm:iterated}) \\
+32 & \texttt{general\_suN\_fierz\_casimir\_sum} & \texttt{PCQ} & $c_{\mathrm{split}}(N)+c_{\mathrm{contact}}(N)=-C_F(N)$~\eqref{eq:casimir_suN} \\
+33 & \texttt{one\_direction\_double\_transfer} & \texttt{PQ} & Two-step IBP sign cancellation (Lem~\ref{lem:haar_ibp}) \\
+34 & \texttt{su2\_crossing\_ward\_closed} & \texttt{PQ} & Headline crossing Ward closure (Thm~\ref{thm:ward}) \\
+35 & \texttt{heat\_time\_kappa\_two} & \texttt{PCQ} & $\kappa=2$ Casimir spectrum $c_n=2c_n^{\mathrm{DHK}}$ \\
+36 & \texttt{nested\_figure8\_area\_identity\_exact} & \texttt{PCQ} & Exact nested fig-8 area identity (Thm~\ref{thm:nested}) \\
+37 & \texttt{weak\_not\_pointwise\_obstruction} & \texttt{PCQ} & Strict non-pointwise residual $>0$ (Thm~\ref{thm:obstruction}) \\
+\bottomrule
+\end{longtable}
+}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

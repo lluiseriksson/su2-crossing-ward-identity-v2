@@ -1,0 +1,214 @@
+{
+  "paper_id": "ARR-2026-3B7MWNSJS18TYAA4",
+  "version": "v2",
+  "zero_float_exact": true,
+  "suite_1_lie_algebra_and_flows": {
+    "quaternion_homomorphism": true,
+    "pauli_casimir": "-3/4",
+    "killing_diagonal": "-2",
+    "trig_curves_certified": 3,
+    "distinct_edge_commutators_zero": 9
+  },
+  "suite_2_fierz_and_closures": {
+    "suN_fierz_verified": [
+      {
+        "N": 2,
+        "dim_suN": 3,
+        "c_split": "-1",
+        "c_contact": "1/4",
+        "casimir_CF": "3/4"
+      },
+      {
+        "N": 3,
+        "dim_suN": 8,
+        "c_split": "-3/2",
+        "c_contact": "1/6",
+        "casimir_CF": "4/3"
+      },
+      {
+        "N": 4,
+        "dim_suN": 15,
+        "c_split": "-2",
+        "c_contact": "1/8",
+        "casimir_CF": "15/8"
+      },
+      {
+        "N": 5,
+        "dim_suN": 24,
+        "c_split": "-5/2",
+        "c_contact": "1/10",
+        "casimir_CF": "12/5"
+      }
+    ],
+    "su2_closures": {
+      "W_dir": [
+        "-1/4",
+        "-1/2"
+      ],
+      "W_rev": [
+        "0",
+        "3/4"
+      ],
+      "W_opp": [
+        "1/4",
+        "1/2"
+      ],
+      "W_split": [
+        "-1/8",
+        "1/8"
+      ]
+    }
+  },
+  "suite_3_singlet_triplet_and_iterated_ward": {
+    "minimal_polynomial_zero": true,
+    "singlet_eigenvalues": {
+      "M12": "3/4",
+      "Delta_diag": "0"
+    },
+    "triplet_eigenvalues": {
+      "M12": "-1/4",
+      "Delta_diag": "-2"
+    },
+    "iterated_powers": [
+      {
+        "k": 0,
+        "coeff_W_dir": "1",
+        "coeff_W_rev": "0",
+        "coeff_W_rev_on_rev": "1"
+      },
+      {
+        "k": 1,
+        "coeff_W_dir": "-1/4",
+        "coeff_W_rev": "-1/2",
+        "coeff_W_rev_on_rev": "3/4"
+      },
+      {
+        "k": 2,
+        "coeff_W_dir": "1/16",
+        "coeff_W_rev": "-1/4",
+        "coeff_W_rev_on_rev": "9/16"
+      },
+      {
+        "k": 3,
+        "coeff_W_dir": "-1/64",
+        "coeff_W_rev": "-7/32",
+        "coeff_W_rev_on_rev": "27/64"
+      },
+      {
+        "k": 4,
+        "coeff_W_dir": "1/256",
+        "coeff_W_rev": "-5/32",
+        "coeff_W_rev_on_rev": "81/256"
+      },
+      {
+        "k": 5,
+        "coeff_W_dir": "-1/1024",
+        "coeff_W_rev": "-61/512",
+        "coeff_W_rev_on_rev": "243/1024"
+      },
+      {
+        "k": 6,
+        "coeff_W_dir": "1/4096",
+        "coeff_W_rev": "-91/1024",
+        "coeff_W_rev_on_rev": "729/4096"
+      },
+      {
+        "k": 7,
+        "coeff_W_dir": "-1/16384",
+        "coeff_W_rev": "-547/8192",
+        "coeff_W_rev_on_rev": "2187/16384"
+      },
+      {
+        "k": 8,
+        "coeff_W_dir": "1/65536",
+        "coeff_W_rev": "-205/4096",
+        "coeff_W_rev_on_rev": "6561/65536"
+      }
+    ],
+    "exp_flow_verified": true
+  },
+  "suite_4_weyl_and_haar_ibp": {
+    "weyl_orthogonality_max_n": 4,
+    "casimir_spectrum": [
+      {
+        "n": 0,
+        "dim": 1,
+        "c_n": "0",
+        "c_n_DHK": "0"
+      },
+      {
+        "n": 1,
+        "dim": 2,
+        "c_n": "3/4",
+        "c_n_DHK": "3/8"
+      },
+      {
+        "n": 2,
+        "dim": 3,
+        "c_n": "2",
+        "c_n_DHK": "1"
+      },
+      {
+        "n": 3,
+        "dim": 4,
+        "c_n": "15/4",
+        "c_n_DHK": "15/8"
+      },
+      {
+        "n": 4,
+        "dim": 5,
+        "c_n": "6",
+        "c_n_DHK": "3"
+      }
+    ],
+    "explicit_haar_ibp_odd_density": {
+      "lhs": "0",
+      "exp_dir": "0",
+      "exp_rev": "0",
+      "rhs": "0"
+    },
+    "explicit_haar_ibp_even_density": {
+      "lhs": "-5/32",
+      "exp_dir": "-1/8",
+      "exp_rev": "3/8",
+      "rhs": "-5/32"
+    }
+  },
+  "suite_5_nested_figure8_and_obstruction": {
+    "nested_figure8_ward_verified": true,
+    "kappa_program_time": 2,
+    "kappa_dhk_time": 1,
+    "obstruction_at_identity": [
+      {
+        "truncation_M": 1,
+        "residual_at_t0_limit": "15"
+      },
+      {
+        "truncation_M": 2,
+        "residual_at_t0_limit": "294"
+      },
+      {
+        "truncation_M": 3,
+        "residual_at_t0_limit": "2430"
+      }
+    ],
+    "rational_non_identity_witness": {
+      "q1": [
+        "3/5",
+        "4/5",
+        "0",
+        "0"
+      ],
+      "q2": [
+        "5/13",
+        "0",
+        "12/13",
+        "0"
+      ],
+      "rho1_spatial": "9/65",
+      "area_op_spatial": "-27/260",
+      "mixed_gen_spatial": "11/260",
+      "pointwise_residual": "-1/52"
+    }
+  }
+}

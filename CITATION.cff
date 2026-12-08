@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or formalization, please cite the accompanying AIRR.SCIENCE paper."
+title: "Machine-Checked Finite-Edge SU(2) Crossing Ward Identity: Pauli Generator Transfer, Singlet-Triplet Closure, Iterated Ward Hierarchy, and Weak Heat-Kernel Boundary"
+version: "1.0.0"
+date-released: "2026-12-08"
+authors:
+  - family-names: "Eriksson"
+    given-names: "Lluis"
+    affiliation: "Independent Researcher, Östersund, Sweden"
+    email: "editor@airr.science"
+repository-code: "https://github.com/lluiseriksson/su2-crossing-ward-identity-v2"
+url: "https://airr.science/papers/ARR-2026-3B7MWNSJS18TYAA4/"
+license: "MIT"
+keywords:
+  - "SU(2)"
+  - "Ward identity"
+  - "Makeenko-Migdal equation"
+  - "Fierz identity"
+  - "trace-skein closure"
+  - "Haar integration by parts"
+  - "Lean 4"
+  - "formal verification"
